@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cerebral Aneurysms – Interactive Cases</title>
+<meta name="claude:search" content="Interactive step-by-step teaching cases on the management of cerebral aneurysms for neurosurgical trainees, from straightforward ruptured and unruptured aneurysms to complex ones (blister, mycotic, giant thrombosed, flow-diverter complications), each built from a published case report. Learners choose what they would do from multiple-choice options, see feedback and finish with teaching points and the source paper. A case-based learning resource like a clinical quiz or virtual patient.">
+<meta name="description" content="Interactive, step-by-step teaching cases on the management of cerebral aneurysms, built from published case reports. Neurosurgery Research Listserv.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-module="aneurysms" data-label="Aneurysm">
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="../" title="Neurosurgery Intelligent Learning – all modules"><img src="../assets/listserv-logo.jpg" alt="Neurosurgery Research Listserv logo" width="84" height="84"></a>
+    <div class="titles">
+      <h1>Cerebral Aneurysms <span>Interactive Cases</span></h1>
+      <p class="kicker"><a href="../">Neurosurgery Intelligent Learning</a></p>
+      <p class="sub">Step-by-step cases built from published reports: decide at each stage, then see what the treating team did and why.</p>
+    </div>
+    <div class="attribution">
+      <span class="by">Organiser &amp; Curator</span>
+      <strong>Dr G Narenthiran</strong> <span class="post">MB ChB FEBNS FRCS(SN)</span><br>
+      Moderator-in-Chief, Neurosurgery Research Listserv<br>
+      <a href="https://www.neurotips.org" target="_blank" rel="noopener">www.neurotips.org</a> · <a href="mailto:g.narenthiran@gmail.com">g.narenthiran@gmail.com</a>
+    </div>
+  </div>
+</header>
+
+<div class="draft-banner" id="draft-banner">
+  <strong>Draft for expert review.</strong> These cases were prepared with AI assistance from published case reports and are being checked by neurosurgeons. They are for education only and are not clinical guidance.
+</div>
+
+<main class="wrap">
+  <!-- index -->
+  <section id="view-index">
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search cases (e.g. flow diverter, basilar, pregnancy)…" aria-label="Search cases">
+      <select id="f-theme" aria-label="Theme"><option value="">All themes</option></select>
+      <select id="f-level" aria-label="Level"><option value="">All levels</option><option>Foundation</option><option>Intermediate</option><option>Advanced</option></select>
+    </div>
+    <div class="learner-panel" id="learner-panel"></div>
+    <p class="muted" id="progress-line"></p>
+    <div id="case-grid" class="case-grid"></div>
+    <p class="feedback-row"><a class="btn small" id="feedback-link" href="#" target="_blank" rel="noopener" hidden>Give feedback on these cases</a></p>
+    <section class="about">
+      <h2>About these cases</h2>
+      <p>Each case is an original teaching scenario based on the facts of one published, freely available case report, which is cited and linked. No text, figures or tables of the original reports are reproduced. Stages marked <span class="tag paper">from the report</span> follow the published case; points marked <em>added</em> are teaching content written for this resource.</p>
+      <p>Part of <a href="../">Neurosurgery Intelligent Learning</a> and the <a href="https://rasan17.github.io/neurosurgery_listserv_videos/" target="_blank" rel="noopener">Neurosurgery Research Listserv</a> educational resources. Comments and corrections: <a href="mailto:g.narenthiran@gmail.com?subject=Cerebral%20aneurysm%20cases">g.narenthiran@gmail.com</a>.</p>
+    </section>
+  </section>
+
+  <!-- case player -->
+  <section id="view-case" hidden>
+    <button class="link-btn" id="back">← All cases</button>
+    <div class="case-head">
+      <div class="case-meta" id="c-meta"></div>
+      <h2 id="c-title"></h2>
+      <div class="stepper" id="c-steps" aria-label="Case progress"></div>
+    </div>
+    <div id="c-body"></div>
+    <div class="case-foot">
+      <button class="btn" id="next">Continue →</button>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <p>Educational resource only; not a substitute for clinical judgement or local guidelines. Case facts © their original authors; see each case's source. Resource text: Dr G Narenthiran, Neurosurgery Research Listserv, 2026.</p>
+</footer>
+
+<script src="data/cases.js"></script>
+<script src="../assets/config.js"></script>
+<script src="../assets/tracker.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

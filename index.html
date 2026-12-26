@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neurosurgery Intelligent Learning</title>
+<meta name="description" content="Neurosurgery Intelligent Learning: free, interactive case-based modules built from published case reports, in which learners decide at each stage before seeing what the treating team did. Neurosurgery Research Listserv.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="./" title="Home"><img src="assets/listserv-logo.jpg" alt="Neurosurgery Research Listserv logo" width="84" height="84"></a>
+    <div class="titles">
+      <h1>Neurosurgery <span>Intelligent Learning</span></h1>
+      <p class="sub">Cases that make you think before you see the answer.</p>
+    </div>
+    <div class="attribution">
+      <span class="by">Organiser &amp; Curator</span>
+      <strong>Dr G Narenthiran</strong> <span class="post">MB ChB FEBNS FRCS(SN)</span><br>
+      Moderator-in-Chief, Neurosurgery Research Listserv<br>
+      <a href="https://www.neurotips.org" target="_blank" rel="noopener">www.neurotips.org</a> · <a href="mailto:g.narenthiran@gmail.com">g.narenthiran@gmail.com</a>
+    </div>
+  </div>
+</header>
+
+<div class="draft-banner">
+  <strong>Draft for expert review.</strong> The cases were prepared with AI assistance from published case reports and are being checked by neurosurgeons. They are for education only and are not clinical guidance.
+</div>
+
+<main class="wrap">
+  <p class="lead">Each module is a set of step-by-step clinical cases based on published, freely available case reports. At every stage you decide what you would do, then see what the treating team did and why, with teaching points and a link to the original paper. The intelligence is yours: the cases are built to make you reason, not to give you the answer first.</p>
+
+  <div class="learner-panel" id="learner-panel"></div>
+
+  <div class="modules">
+    <a class="mcard" href="hydrocephalus/">
+      <h3>Complex Hydrocephalus</h3>
+      <p>10 cases: slit ventricles, negative pressure hydrocephalus, trapped fourth ventricle, loculated hydrocephalus, distal catheter sites, ETV after shunt failure and more.</p>
+      <span class="tag">Foundation to Advanced</span> <span class="tag" id="p-hydrocephalus"></span>
+    </a>
+    <a class="mcard" href="aneurysms/">
+      <h3>Cerebral Aneurysms</h3>
+      <p>10 cases from straightforward to complex: third nerve palsy, pregnancy, posterior circulation, blister, mycotic, giant thrombosed aneurysms and flow-diverter complications.</p>
+      <span class="tag">Foundation to Advanced</span> <span class="tag" id="p-aneurysms"></span>
+    </a>
+  </div>
+
+  <section class="about">
+    <h2>Your progress</h2>
+    <p>You do not need to sign in. Your learner code keeps your place in every module, so you can stop at any point and continue later. On another device, choose <em>Continue with another code</em> and enter it. If you allow it, your answers are recorded anonymously under the code only, to show which cases and questions work and which need improving. See <em>What is recorded?</em> above.</p>
+    <h2>About</h2>
+    <p>Part of the <a href="https://rasan17.github.io/neurosurgery_listserv_videos/" target="_blank" rel="noopener">Neurosurgery Research Listserv</a> educational resources. No text, figures or tables of the original reports are reproduced; each case cites and links its source. An AI tutor that answers questions about each case is in development. Comments and corrections: <a href="mailto:g.narenthiran@gmail.com?subject=Neurosurgery%20Intelligent%20Learning">g.narenthiran@gmail.com</a>.</p>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <p>Educational resource only; not a substitute for clinical judgement or local guidelines. Case facts © their original authors. Resource text: Dr G Narenthiran, Neurosurgery Research Listserv, 2026.</p>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/tracker.js"></script>
+<script>
+  document.addEventListener("nil:state-changed", function () { setTimeout(function () { location.reload(); }, 800); });
+  (function () {
+    var counts = { hydrocephalus: 10, aneurysms: 10 };
+    Object.keys(counts).forEach(function (m) {
+      var s = window.NIL.load(m), done = Object.keys(s.cases).filter(function (k) { return s.cases[k].done; }).length;
+      var open = Object.keys(s.open).length, el = document.getElementById("p-" + m);
+      if (done || open) el.textContent = done + "/" + counts[m] + " done" + (open ? " · " + open + " in progress" : "");
+      else el.remove();
+    });
+  })();
+</script>
+</body>
+</html>
