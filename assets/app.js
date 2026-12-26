@@ -47,6 +47,7 @@
   const nQ = (c) => c.stages.filter((s) => s.q).length;
   const rightOf = (c, answers) => Object.keys(answers).filter((i) => c.stages[i].q.options[answers[i]].ok).length;
 
+  let forceNew = false;
   function openCase(id) {
     cur = CASES.find((c) => c.id === id);
     if (!cur) { location.hash = ""; return; }
@@ -63,6 +64,20 @@
       if (run.step >= cur.stages.length) showTeaching(false);
       const last = document.getElementById(run.step >= cur.stages.length ? "teach" : "stage-" + run.step);
       if (last) last.scrollIntoView({ block: "start" });
+    } else if (st.cases[cur.id] && st.cases[cur.id].done && !forceNew) {
+      // review a finished case: your answers, the teaching points and every question's discussion; nothing is recorded
+      const done = st.cases[cur.id];
+      const answers = {};
+      cur.stages.forEach((s, i) => {
+        if (!s.q) return;
+        answers[i] = done.answers && done.answers[i] !== undefined ? done.answers[i] : s.q.options.findIndex((o) => o.ok);
+      });
+      run = { step: cur.stages.length, answers, ms: {}, started: Date.now(), attempt: done.attempts || 1, review: true };
+      $("#c-body").insertAdjacentHTML("beforeend", `<div class="resume-note">You completed this case${done.right !== undefined ? ` (${done.right}/${done.total})` : ""}. ${done.answers ? "Your answers" : "The treating team's answers"} are shown below, with the discussion under each question.
+        <button class="link-btn" id="again">Try this case again</button></div>`);
+      cur.stages.forEach((s, i) => showStage(i, false));
+      showTeaching(false);
+      window.scrollTo({ top: 0 });
     } else {
       const prev = st.cases[cur.id];
       run = { step: 0, answers: {}, ms: {}, started: Date.now(), attempt: (prev ? prev.attempts || 1 : 0) + 1 };
@@ -71,12 +86,14 @@
       showStage(0, true);
       window.scrollTo({ top: 0 });
     }
+    forceNew = false;
     stageStart = Date.now();
     renderSteps(); updateNext();
   }
   function restart() {
     delete st.open[cur.id]; save();
     T.event(MOD, "case_restart", { caseId: cur.id });
+    forceNew = true;
     openCase(cur.id);
   }
   function renderSteps() {
@@ -158,6 +175,7 @@
   }
   $("#c-body").addEventListener("click", (e) => {
     if (e.target.id === "restart") { restart(); return; }
+    if (e.target.id === "again") { forceNew = true; openCase(cur.id); return; }
     const b = e.target.closest(".opt"); if (!b) return;
     const box = b.closest(".qbox"), i = +box.dataset.i;
     if (run.answers[i] !== undefined) return;
@@ -188,11 +206,12 @@
     else { location.hash = ""; }
   });
   function showTeaching(fresh) {
-    const total = nQ(cur), right = rightOf(cur, run.answers);
+    const done = st.cases[cur.id];
+    const total = nQ(cur), right = run.review && done && done.right !== undefined ? done.right : rightOf(cur, run.answers);
     if (fresh) {
       const durationS = Math.round((Date.now() - run.started) / 1000);
       const prev = st.cases[cur.id] || {};
-      st.cases[cur.id] = { done: true, right, total, when: Date.now(), attempts: run.attempt, firstRight: prev.firstRight ?? right };
+      st.cases[cur.id] = { done: true, right, total, when: Date.now(), attempts: run.attempt, firstRight: prev.firstRight ?? right, answers: Object.assign({}, run.answers) };
       delete st.open[cur.id]; save();
       T.event(MOD, "case_complete", { caseId: cur.id, attempt: run.attempt, right, total, durationS });
     }

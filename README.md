@@ -24,7 +24,7 @@ Free, interactive, case-based neurosurgery modules built from published, open-ac
 
 ## Moderated discussion
 
-Under each question, after the learner has answered, a Discussion panel shows approved comments and lets learners post (optional nickname, no links, no account). New comments go to the Discussion tab of the organiser's Google Sheet and appear only after the organiser ticks "Approved"; the organiser's reply (typed in the same row) appears beneath the comment. Learner codes are stored only to limit spam and are never shown.
+Under each question, after the learner has answered, a Discussion panel shows approved comments and lets learners post (optional nickname, no links, no account). New comments go to the Discussion tab of the organiser's Google Sheet and appear only after the organiser ticks "Approved"; the organiser's reply (typed in the same row) appears beneath the comment. Learner codes are stored only to limit spam and to tell a learner, on their next visit, that the moderator has replied to their comment; codes are never shown. Reopening a finished case shows a review (the learner's answers, teaching points and every question's discussion) without recording a new attempt; "Try this case again" starts a new attempt.
 
 ## Structure
 

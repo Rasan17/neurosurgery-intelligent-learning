@@ -6,6 +6,11 @@
 (function () {
   "use strict";
   const CFG = window.NIL_CONFIG || {};
+  const SITE_ROOT = (function () {
+    try { const src = document.currentScript && document.currentScript.src; if (src) return src.replace(/assets\/tracker\.js.*$/, ""); } catch (e) { /* ignore */ }
+    return "./";
+  })();
+  const MODULE_NAMES = { hydrocephalus: "Complex Hydrocephalus", aneurysms: "Cerebral Aneurysms" };
   const LS = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
@@ -89,6 +94,12 @@
       const j = await r.json();
       return j.ok ? j.comments || [] : [];
     },
+    async fetchReplies() {
+      if (!CFG.endpoint) return [];
+      const r = await fetch(CFG.endpoint + "?action=replies&code=" + encodeURIComponent(code));
+      const j = await r.json();
+      return j.ok ? j.replies || [] : [];
+    },
     postComment(mod, caseId, stage, nickname, text) {
       if (!CFG.endpoint) return false;
       const body = JSON.stringify({ kind: "comment", code, module: mod, caseId, stage, nickname: String(nickname || "").slice(0, 30), text: String(text || "").slice(0, 1500) });
@@ -150,6 +161,7 @@
             <button class="link-btn" id="nil-info" type="button">What is recorded?</button>
           </div>
         </div>
+        <div class="lp-replies" id="nil-replies" hidden></div>
         <div class="lp-row small lp-link">
           <span>Your resume link: open it on any device to carry on where you left off.</span>
           <span><button class="link-btn" id="nil-copy-link" type="button">Copy link</button> ·
@@ -206,5 +218,34 @@
       });
     }
     render();
+    showReplies();
   });
+
+  /* "the moderator has replied to your comment" notice, until the learner opens or dismisses it */
+  async function showReplies() {
+    const box = document.getElementById("nil-replies");
+    if (!box || !T.configured) return;
+    let list = [];
+    try { list = await T.fetchReplies(); } catch (e) { return; }
+    const seen = LS.get("nil.repliesSeen", []);
+    list = list.filter((r) => seen.indexOf(r.id) < 0);
+    if (!list.length) return;
+    box.hidden = false;
+    box.innerHTML = "";
+    const h = document.createElement("strong");
+    h.textContent = list.length === 1 ? "The moderator has replied to your comment" : "The moderator has replied to " + list.length + " of your comments";
+    box.appendChild(h);
+    list.forEach((r) => {
+      const row = document.createElement("div"); row.className = "lp-reply";
+      const a = document.createElement("a");
+      a.href = SITE_ROOT + encodeURIComponent(r.module) + "/#" + encodeURIComponent(r.caseId);
+      a.textContent = (MODULE_NAMES[r.module] || r.module) + " · question " + r.stage + ": \u201c" + r.comment + (r.comment.length >= 90 ? "\u2026" : "") + "\u201d";
+      const x = document.createElement("button"); x.type = "button"; x.className = "link-btn"; x.textContent = "Dismiss";
+      const mark = () => { const s2 = LS.get("nil.repliesSeen", []); if (s2.indexOf(r.id) < 0) { s2.push(r.id); LS.set("nil.repliesSeen", s2); } };
+      a.addEventListener("click", mark);
+      x.addEventListener("click", () => { mark(); row.remove(); if (!box.querySelector(".lp-reply")) box.hidden = true; });
+      row.append(a, document.createTextNode(" "), x);
+      box.appendChild(row);
+    });
+  }
 })();

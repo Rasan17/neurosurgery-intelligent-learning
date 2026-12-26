@@ -110,6 +110,7 @@ function findRow_(sh, code, mod) {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === 'comments') return out_(approvedComments_(p.module, p['case']));
+  if (p.action === 'replies') return out_(repliesFor_(p.code));
   if (p.action !== 'state' || !NIL_CODE_RE.test(p.code || '')) return out_({ ok: false, error: 'Unknown code format.' });
   var sh = nilSheet_().getSheetByName('Progress');
   var states = {};
@@ -132,6 +133,19 @@ function approvedComments_(mod, caseId) {
     }
   });
   return { ok: true, comments: list };
+}
+
+/* moderator replies to one learner's own approved comments (found by their code; the code is never returned) */
+function repliesFor_(code) {
+  if (!NIL_CODE_RE.test(code || '')) return { ok: false, error: 'bad code' };
+  var dsh = nilSheet_().getSheetByName('Discussion');
+  var n = dsh ? dsh.getLastRow() : 0, list = [];
+  if (n >= 2) dsh.getRange(2, 1, n - 1, 9).getValues().forEach(function (r) {
+    if (r[1] === code && r[7] === true && String(r[8] || '').trim()) {
+      list.push({ id: String(new Date(r[0]).getTime()), module: r[2], caseId: r[3], stage: r[4], comment: String(r[6]).slice(0, 90) });
+    }
+  });
+  return { ok: true, replies: list };
 }
 
 function refreshSummary() {

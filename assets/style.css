@@ -125,3 +125,5 @@ input[type=search],select{font:inherit;border:1px solid var(--line);border-radiu
 .dnick,.dtext{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
 .dnick{max-width:16em}
 .drow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lp-replies{margin-top:10px;background:#eef9f3;border:1px solid #bfe5cf;border-radius:8px;padding:8px 12px;font-size:.88rem}
+.lp-reply{margin-top:4px}
