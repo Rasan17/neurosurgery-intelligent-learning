@@ -80,7 +80,7 @@ function doPost(e) {
       if (n >= 2) dsh.getRange(Math.max(2, n - 499), 1, Math.min(500, n - 1), 2).getValues().forEach(function (r) {
         if (r[1] === d.code && r[0] > since) recent++;
       });
-      if (recent >= 10) return out_({ ok: false, error: 'daily limit' });
+      if (recent >= 25) return out_({ ok: false, error: 'daily limit' });
       dsh.appendRow([new Date(), d.code, d.module, clip_(d.caseId, 60), num_(d.stage, 1, 20), nick || 'Anonymous learner', text, false, '']);
       dsh.getRange(dsh.getLastRow(), 8).insertCheckboxes();
     } else if (d.kind === 'state') {
