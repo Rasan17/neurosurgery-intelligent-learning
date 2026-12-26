@@ -18,7 +18,7 @@ Free, interactive, case-based neurosurgery modules built from published, open-ac
 ## Anonymous progress and results
 
 - No sign-in. Each learner gets a random code (e.g. `NIL-ABCD-2345`) that keeps their place in every module.
-- Learners can stop at any stage and continue later. On another device they enter their code to reload their progress.
+- Learners can stop at any stage and continue later. On another device they enter their code, or open their personal resume link (`?code=…`), to reload their progress. "Email it to myself" opens the learner's own email app; no email address is sent to or stored by the site.
 - If the learner allows it (on by default, switchable at any time), the site sends the following under the code only: module, case, each answer and whether it matched the treating team's choice, time per stage, start and finish times, and an optional role. No names, emails, cookies or advertising trackers.
 - Results go to a Google Sheet owned by the organiser, through a Google Apps Script web app (`backend/tracking.gs`). The evaluation forms open with the learner code filled in, so ratings can be matched to anonymous case results.
 

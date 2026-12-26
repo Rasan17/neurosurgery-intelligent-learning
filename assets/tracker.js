@@ -25,6 +25,10 @@
     return t.length === 8 ? "NIL-" + t.slice(0, 4) + "-" + t.slice(4) : "";
   }
 
+  function clearLocalStates() {
+    try { Object.keys(localStorage).filter((k) => k.indexOf("nil.state.") === 0).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
+  }
+
   let code = LS.get("nil.code", "");
   if (!CODE_RE.test(code)) { code = newCode(); LS.set("nil.code", code); }
 
@@ -71,11 +75,20 @@
       const c = normCode(input);
       if (!CODE_RE.test(c)) throw new Error("That does not look like a code. It should look like NIL-ABCD-2345.");
       const states = await T.fetchState(c);
+      if (c !== code) clearLocalStates();
       code = c; LS.set("nil.code", c);
       Object.keys(states).forEach((m) => { if (states[m] && states[m].cases) LS.set("nil.state." + m, states[m]); });
       return Object.keys(states).length;
     },
     reset() { code = newCode(); LS.set("nil.code", code); return code; },
+
+    /* personal resume link: this page plus ?code=… (holds only the random code) */
+    resumeUrl() {
+      const u = new URL(location.href);
+      u.hash = ""; u.search = "";
+      u.searchParams.set("code", code);
+      return u.toString();
+    },
 
     formUrl(mod) {
       const f = (CFG.forms || {})[mod];
@@ -85,6 +98,25 @@
     },
   };
   window.NIL = T;
+
+  /* opened from a resume link? switch to that code, load its progress, then tidy the address bar */
+  (function () {
+    let incoming = "";
+    try { incoming = new URL(location.href).searchParams.get("code") || ""; } catch (e) { return; }
+    if (!incoming) return;
+    const c = normCode(incoming);
+    const tidy = () => {
+      try { const u = new URL(location.href); u.searchParams.delete("code"); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) { /* ignore */ }
+    };
+    if (!CODE_RE.test(c) || c === code) { tidy(); return; }
+    clearLocalStates();
+    code = c; LS.set("nil.code", c); tidy();
+    if (!CFG.endpoint) return;
+    T.fetchState(c).then((states) => {
+      Object.keys(states).forEach((m) => { if (states[m] && states[m].cases) LS.set("nil.state." + m, states[m]); });
+      document.dispatchEvent(new CustomEvent("nil:state-changed"));
+    }).catch(() => { /* offline: the code is kept; progress loads next time */ });
+  })();
 
   /* ---- learner panel (code, resume, recording switch) ---- */
   function el(tag, attrs, html) { const e = document.createElement(tag); Object.assign(e, attrs || {}); if (html) e.innerHTML = html; return e; }
@@ -104,6 +136,11 @@
             <button class="link-btn" id="nil-info" type="button">What is recorded?</button>
           </div>
         </div>
+        <div class="lp-row small lp-link">
+          <span>Your resume link: open it on any device to carry on where you left off.</span>
+          <span><button class="link-btn" id="nil-copy-link" type="button">Copy link</button> ·
+          <a class="link-btn" id="nil-mail-link" href="#">Email it to myself</a></span>
+        </div>
         <div class="lp-row small">${rec}
           <label>Role (optional)
             <select id="nil-role"><option value="">Prefer not to say</option>
@@ -113,6 +150,7 @@
         <div class="lp-info" id="nil-info-box" hidden>
           <p><strong>Anonymous.</strong> Your code is random and is not linked to your name, email or device. Keep a note of it to continue on another device or to finish later.</p>
           <p>If recording is on, the following is sent under your code only: the module and case, each answer you choose and whether it matched the treating team's choice, time spent on each stage, when you started and finished, and the role you select (if any). Nothing else is collected; no cookies or advertising trackers are used.</p>
+          <p>The resume link contains only your code. <em>Email it to myself</em> opens your own email app with the link written in; your email address is never sent to or stored by this site. Anyone you give the link to can see and continue your progress.</p>
           <p>The results are used by the organiser to improve the cases and may be reported, in grouped form only, in an educational study. Switch recording off at any time; your progress then stays in this browser only.</p>
         </div>
         <form class="lp-resume" id="nil-resume-box" hidden>
@@ -127,6 +165,14 @@
       if (recBox) recBox.addEventListener("change", () => { T.recording = recBox.checked; });
       host.querySelector("#nil-copy").addEventListener("click", async () => {
         try { await navigator.clipboard.writeText(T.code); host.querySelector("#nil-copy").textContent = "Copied"; } catch (e) { /* ignore */ }
+      });
+      host.querySelector("#nil-copy-link").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(T.resumeUrl()); host.querySelector("#nil-copy-link").textContent = "Link copied"; } catch (e) { /* ignore */ }
+      });
+      const mail = host.querySelector("#nil-mail-link");
+      mail.addEventListener("click", () => {
+        mail.href = "mailto:?subject=" + encodeURIComponent("My Neurosurgery Intelligent Learning resume link") +
+          "&body=" + encodeURIComponent("Open this link to continue where I left off:\n" + T.resumeUrl() + "\n\nLearner code: " + T.code);
       });
       host.querySelector("#nil-info").addEventListener("click", () => { const b = host.querySelector("#nil-info-box"); b.hidden = !b.hidden; });
       const rb = host.querySelector("#nil-resume");
