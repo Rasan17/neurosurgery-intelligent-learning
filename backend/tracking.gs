@@ -19,19 +19,25 @@ function setupTracking() {
   sheet('Events', ['Received (UTC)', 'Learner code', 'Role', 'Module', 'Event', 'Case', 'Attempt', 'Stage', 'Option chosen',
     'Matched team', 'Time on stage (s)', 'Right', 'Total', 'Case duration (s)']);
   sheet('Progress', ['Learner code', 'Module', 'Last saved (UTC)', 'State (JSON)']);
+  var disc = sheet('Discussion', ['Received (UTC)', 'Learner code (never shown)', 'Module', 'Case', 'Question (stage)', 'Nickname',
+    'Comment', 'Approved', 'Moderator reply (shown as Dr G Narenthiran)']);
+  disc.getRange('H2:H2000').insertCheckboxes();
+  disc.setColumnWidth(7, 420); disc.setColumnWidth(9, 320);
+  disc.getRange('G:G').setWrap(true); disc.getRange('I:I').setWrap(true);
   var sum = sheet('Summary', ['Module', 'Case', 'Starts', 'Completions', 'Mean score (%)', 'Median duration (min)']);
   sum.getRange('H1').setValue('Questions: first-attempt answers');
   sum.getRange('H2').setFormula(
     "=IFERROR(QUERY(Events!A:N,\"select D, F, H, I, count(B) where E = 'answer' and G = 1 group by D, F, H, I order by D, F, H, I label count(B) 'Learners'\",1),\"No answers yet\")");
   var def = ss.getSheetByName('Sheet1'); if (def && ss.getSheets().length > 1) ss.deleteSheet(def);
   var readme = sheet('About', ['Neurosurgery Intelligent Learning – anonymous results']);
-  readme.getRange('A2:A7').setValues([
+  readme.getRange('A2:A8').setValues([
     ['Each row is keyed by a random learner code (NIL-XXXX-XXXX) created in the learner\'s browser. No names, emails or IP addresses are received.'],
     ['Events: one row per case start, restart, answer and completion. "Matched team" = chose the option the treating team chose.'],
     ['Progress: the latest saved progress for each code and module, used only so a learner can resume on another device.'],
     ['Summary: per-case figures are refreshed by running refreshSummary in the Apps Script project; the question table updates by itself.'],
     ['Report results in grouped form only. With few learners, timestamps could hint at who did what.'],
-    ['Learners can switch recording off on the site; nothing is then sent.']]);
+    ['Learners can switch recording off on the site; nothing is then sent.'],
+    ['Discussion: learners\' comments arrive unapproved. Tick "Approved" to publish one; type in "Moderator reply" to answer it (shown under the comment once approved). Untick to hide it again.']]);
   refreshSummary();
   Logger.log('SHEET: ' + ss.getUrl());
 }
@@ -65,6 +71,18 @@ function doPost(e) {
         num_(d.stage, 1, 20), clip_(d.option, 1), d.correct === true ? 'yes' : d.correct === false ? 'no' : '',
         d.ms !== undefined && num_(d.ms, 0, 864e5) !== '' ? Math.round(d.ms / 100) / 10 : '',
         num_(d.right, 0, 50), num_(d.total, 0, 50), num_(d.durationS, 0, 2592000)]);
+    } else if (d.kind === 'comment') {
+      var text = String(d.text || '').trim(), nick = String(d.nickname || '').trim().slice(0, 30);
+      if (text.length < 5 || text.length > 1500) return out_({ ok: false, error: 'length' });
+      if (/https?:|www\./i.test(text + ' ' + nick)) return out_({ ok: false, error: 'links not allowed' });
+      var dsh = ss.getSheetByName('Discussion');
+      var since = new Date(Date.now() - 864e5), n = dsh.getLastRow(), recent = 0;
+      if (n >= 2) dsh.getRange(Math.max(2, n - 499), 1, Math.min(500, n - 1), 2).getValues().forEach(function (r) {
+        if (r[1] === d.code && r[0] > since) recent++;
+      });
+      if (recent >= 10) return out_({ ok: false, error: 'daily limit' });
+      dsh.appendRow([new Date(), d.code, d.module, clip_(d.caseId, 60), num_(d.stage, 1, 20), nick || 'Anonymous learner', text, false, '']);
+      dsh.getRange(dsh.getLastRow(), 8).insertCheckboxes();
     } else if (d.kind === 'state') {
       var json = JSON.stringify(d.state || {});
       if (json.length > 45000) return out_({ ok: false, error: 'state too large' });
@@ -91,6 +109,7 @@ function findRow_(sh, code, mod) {
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  if (p.action === 'comments') return out_(approvedComments_(p.module, p['case']));
   if (p.action !== 'state' || !NIL_CODE_RE.test(p.code || '')) return out_({ ok: false, error: 'Unknown code format.' });
   var sh = nilSheet_().getSheetByName('Progress');
   var states = {};
@@ -101,6 +120,18 @@ function doGet(e) {
     });
   }
   return out_({ ok: true, states: states });
+}
+
+function approvedComments_(mod, caseId) {
+  if (NIL_MODULES.indexOf(mod) < 0 || !caseId) return { ok: false, error: 'bad request' };
+  var dsh = nilSheet_().getSheetByName('Discussion');
+  var n = dsh ? dsh.getLastRow() : 0, list = [];
+  if (n >= 2) dsh.getRange(2, 1, n - 1, 9).getValues().forEach(function (r) {
+    if (r[2] === mod && r[3] === caseId && r[7] === true) {
+      list.push({ stage: r[4], nickname: r[5], date: Utilities.formatDate(new Date(r[0]), 'UTC', 'd MMM yyyy'), text: r[6], reply: r[8] || '' });
+    }
+  });
+  return { ok: true, comments: list };
 }
 
 function refreshSummary() {

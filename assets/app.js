@@ -94,6 +94,58 @@
       if (o.ok || j === k) el.insertAdjacentHTML("beforeend", `<span class="fb">${o.ok ? "✓ " : "✗ "}${esc(o.fb)}</span>`);
     });
     if (q.explain) box.insertAdjacentHTML("beforeend", `<div class="explain">${esc(q.explain)}</div>`);
+    addDiscussion(box, +box.dataset.i);
+  }
+
+  // ---------- moderated discussion (shown only after answering) ----------
+  let commentCache = {};
+  function getComments(caseId) {
+    if (!commentCache[caseId]) commentCache[caseId] = T.fetchComments(MOD, caseId).catch(() => []);
+    return commentCache[caseId];
+  }
+  function addDiscussion(box, i) {
+    if (!T.configured) return;
+    const stage = i + 1, caseId = cur.id;
+    const d = document.createElement("details");
+    d.className = "discuss";
+    d.innerHTML = `<summary>Discussion <span class="dcount"></span></summary>
+      <div class="dlist"><p class="muted">Loading…</p></div>
+      <form class="dform">
+        <p class="dnote">Disagree, or have a point to add? Comments appear after the moderator approves them. Do not include patient details or anything that identifies you or anyone else. No links.</p>
+        <input class="dnick" maxlength="30" placeholder="Nickname (optional)" aria-label="Nickname (optional)">
+        <textarea class="dtext" maxlength="1500" rows="3" placeholder="Your comment on this question" aria-label="Your comment"></textarea>
+        <div class="drow"><button class="btn small" type="submit">Send for approval</button><span class="dmsg muted"></span></div>
+      </form>`;
+    box.appendChild(d);
+    getComments(caseId).then((all) => {
+      const list = all.filter((c) => Number(c.stage) === stage);
+      d.querySelector(".dcount").textContent = list.length ? `(${list.length})` : "";
+      const el = d.querySelector(".dlist");
+      el.innerHTML = list.length ? "" : `<p class="muted">No comments yet.</p>`;
+      list.forEach((c) => {
+        const div = document.createElement("div"); div.className = "dcomment";
+        const meta = document.createElement("div"); meta.className = "dmeta"; meta.textContent = `${c.nickname} · ${c.date}`;
+        const txt = document.createElement("p"); txt.textContent = c.text;
+        div.append(meta, txt);
+        if (c.reply) {
+          const r = document.createElement("div"); r.className = "dreply";
+          const rm = document.createElement("div"); rm.className = "dmeta"; rm.textContent = "Moderator · Dr G Narenthiran";
+          const rt = document.createElement("p"); rt.textContent = c.reply;
+          r.append(rm, rt); div.appendChild(r);
+        }
+        el.appendChild(div);
+      });
+    });
+    d.querySelector(".dform").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = e.currentTarget, msg = f.querySelector(".dmsg");
+      const text = f.querySelector(".dtext").value.trim(), nick = f.querySelector(".dnick").value.trim();
+      if (text.length < 5) { msg.textContent = "Please write a little more."; return; }
+      if (/https?:|www\./i.test(text + " " + nick)) { msg.textContent = "Please remove links."; return; }
+      T.postComment(MOD, caseId, stage, nick, text);
+      f.querySelector(".dtext").value = "";
+      msg.textContent = "Thank you. Your comment will appear here once the moderator has approved it.";
+    });
   }
   function showStage(i, scroll) {
     const s = cur.stages[i];

@@ -22,6 +22,10 @@ Free, interactive, case-based neurosurgery modules built from published, open-ac
 - If the learner allows it (on by default, switchable at any time), the site sends the following under the code only: module, case, each answer and whether it matched the treating team's choice, time per stage, start and finish times, and an optional role. No names, emails, cookies or advertising trackers.
 - Results go to a Google Sheet owned by the organiser, through a Google Apps Script web app (`backend/tracking.gs`). The evaluation forms open with the learner code filled in, so ratings can be matched to anonymous case results.
 
+## Moderated discussion
+
+Under each question, after the learner has answered, a Discussion panel shows approved comments and lets learners post (optional nickname, no links, no account). New comments go to the Discussion tab of the organiser's Google Sheet and appear only after the organiser ticks "Approved"; the organiser's reply (typed in the same row) appears beneath the comment. Learner codes are stored only to limit spam and are never shown.
+
 ## Structure
 
 ```

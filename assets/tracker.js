@@ -82,6 +82,20 @@
     },
     reset() { code = newCode(); LS.set("nil.code", code); return code; },
 
+    /* moderated discussion: approved comments for a case; posting needs the organiser's approval before it shows */
+    async fetchComments(mod, caseId) {
+      if (!CFG.endpoint) return [];
+      const r = await fetch(CFG.endpoint + "?action=comments&module=" + encodeURIComponent(mod) + "&case=" + encodeURIComponent(caseId));
+      const j = await r.json();
+      return j.ok ? j.comments || [] : [];
+    },
+    postComment(mod, caseId, stage, nickname, text) {
+      if (!CFG.endpoint) return false;
+      const body = JSON.stringify({ kind: "comment", code, module: mod, caseId, stage, nickname: String(nickname || "").slice(0, 30), text: String(text || "").slice(0, 1500) });
+      fetch(CFG.endpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+      return true;
+    },
+
     /* personal resume link: this page plus ?code=… (holds only the random code) */
     resumeUrl() {
       const u = new URL(location.href);
@@ -150,6 +164,7 @@
         <div class="lp-info" id="nil-info-box" hidden>
           <p><strong>Anonymous.</strong> Your code is random and is not linked to your name, email or device. Keep a note of it to continue on another device or to finish later.</p>
           <p>If recording is on, the following is sent under your code only: the module and case, each answer you choose and whether it matched the treating team's choice, time spent on each stage, when you started and finished, and the role you select (if any). Nothing else is collected; no cookies or advertising trackers are used.</p>
+          <p><strong>Discussion.</strong> A comment you post is stored with your learner code, only to limit spam; the code is never shown. Comments appear after the organiser approves them, under the nickname you choose (or "Anonymous learner").</p>
           <p>The resume link contains only your code. <em>Email it to myself</em> opens your own email app with the link written in; your email address is never sent to or stored by this site. Anyone you give the link to can see and continue your progress.</p>
           <p>The results are used by the organiser to improve the cases and may be reported, in grouped form only, in an educational study. Switch recording off at any time; your progress then stays in this browser only.</p>
         </div>

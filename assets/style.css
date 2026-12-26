@@ -112,3 +112,16 @@ input[type=search],select{font:inherit;border:1px solid var(--line);border-radiu
 .mcard p{margin:0 0 10px;font-size:.92rem;color:#334}
 .mcard .soon{color:var(--muted)}
 .lead{font-size:1.05rem;max-width:62em}
+/* ---- moderated discussion ---- */
+.discuss{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px;font-size:.92rem}
+.discuss summary{cursor:pointer;color:var(--accent);font-weight:600}
+.dlist{margin:8px 0}
+.dcomment{background:#f6f8fb;border-radius:8px;padding:8px 12px;margin-bottom:8px}
+.dcomment p{margin:2px 0 0;white-space:pre-wrap}
+.dmeta{font-size:.78rem;color:var(--muted)}
+.dreply{border-left:3px solid var(--accent);margin:8px 0 0 6px;padding-left:10px}
+.dform{display:flex;flex-direction:column;gap:6px}
+.dnote{margin:0;font-size:.82rem;color:var(--muted)}
+.dnick,.dtext{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.dnick{max-width:16em}
+.drow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
